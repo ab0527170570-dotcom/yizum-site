@@ -95,26 +95,29 @@ footer{padding:20px;text-align:center;color:var(--muted);font-size:.9rem}
     <div class="person"><b>יצחק</b><a class="phone" href="tel:0527170570">052-7170570</a><a class="mail" href="mailto:ab0527170570@gmail.com">ab0527170570@gmail.com</a></div>
     <div class="person"><b>מרדכי</b><a class="phone" href="tel:0533178345">053-3178345</a><a class="mail" href="mailto:m0533178345@gmail.com">m0533178345@gmail.com</a></div>
   </div>
-  <form onsubmit="return false" id="f">
-    <input id="n" placeholder="שם מלא" aria-label="שם מלא">
-    <input id="p" placeholder="טלפון" inputmode="tel" aria-label="טלפון">
-    <textarea id="m" rows="3" placeholder="במה נוכל לעזור?" aria-label="הודעה"></textarea>
-    <button class="btn gold" type="button" onclick="send()">שלחו בוואטסאפ</button>
-    <button class="btn line" type="button" onclick="mail()">שלחו במייל</button>
+  <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="f">
+    <input type="hidden" name="form-name" value="contact">
+    <p style="display:none"><label>אל תמלאו: <input name="bot-field"></label></p>
+    <input id="n" name="name" placeholder="שם מלא" aria-label="שם מלא" required>
+    <input id="p" name="phone" placeholder="טלפון" inputmode="tel" aria-label="טלפון" required>
+    <textarea id="m" name="message" rows="3" placeholder="במה נוכל לעזור?" aria-label="הודעה"></textarea>
+    <button class="btn gold" type="submit" id="sb">שלחו הודעה</button>
+    <p id="st" role="status" style="text-align:center;margin:4px 0 0;font-weight:700"></p>
   </form>
 </div></section>
 </main>
 
 <footer>© י"זום מערכות מיגון ואבטחה</footer>
 <script>
-function send(){
-  var t="שלום, אני "+document.getElementById('n').value+"\nטלפון: "+document.getElementById('p').value+"\n"+document.getElementById('m').value;
-  window.open("https://wa.me/972552561980?text="+encodeURIComponent(t),"_blank");
-}
-function mail(){
-  var b="שלום, אני "+document.getElementById('n').value+"\nטלפון: "+document.getElementById('p').value+"\n"+document.getElementById('m').value;
-  window.location.href="mailto:ab0527170570@gmail.com?cc=m0533178345@gmail.com&subject="+encodeURIComponent("פנייה מהאתר")+"&body="+encodeURIComponent(b);
-}
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var f=e.target,st=document.getElementById('st'),sb=document.getElementById('sb');
+  sb.disabled=true;st.textContent="שולח...";
+  fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()})
+  .then(function(r){if(!r.ok)throw 0;f.reset();st.textContent="ההודעה נשלחה. נחזור אליך בהקדם.";})
+  .catch(function(){st.textContent="השליחה נכשלה. אפשר להתקשר ישירות למספרים למעלה.";})
+  .then(function(){sb.disabled=false;});
+});
 </script>
 </body>
 </html>
